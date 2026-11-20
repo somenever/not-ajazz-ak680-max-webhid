@@ -47,7 +47,7 @@ export const AK680_MAX_LIGHTLESS: KeyboardConfig<DriverState> = {
             for (let chunk = 0; chunk < 2; chunk++) {
                 await send(
                     keyboard.device,
-                    setKeyRapidTriggerChunkPayload(
+                    setKeyFlagsChunkPayload(
                         keys.slice(chunk * 56, (chunk + 1) * 56),
                         chunk,
                     ),
@@ -117,7 +117,7 @@ function getActiveLayerKeysActuationChunkPayload(
     return buildPacket(packetHeader(0xe5, [isUp, 1, chunk, 0, 0, 0]));
 }
 
-const getActiveLayerKeysRapidTriggerChunkPayload = (chunk: number) =>
+const getActiveLayerKeysFlagsChunkPayload = (chunk: number) =>
     buildPacket(packetHeader(0xe5, [0x07, 1, chunk, 0, 0, 0]));
 
 function getActiveLayerKeysRapidTriggerSensitivityChunkPayload(
@@ -128,7 +128,7 @@ function getActiveLayerKeysRapidTriggerSensitivityChunkPayload(
     return buildPacket(packetHeader(0xe5, [isUp, 1, chunk, 0, 0, 0]));
 }
 
-function setKeyRapidTriggerChunkPayload(
+function setKeyFlagsChunkPayload(
     keys: Key[],
     chunk: number,
 ): Uint8Array<ArrayBuffer> {
@@ -243,7 +243,7 @@ async function getKeys(
     }
 
     for (let chunk = 0; chunk < 2; chunk++) {
-        await send(device, getActiveLayerKeysRapidTriggerChunkPayload(chunk));
+        await send(device, getActiveLayerKeysFlagsChunkPayload(chunk));
         const payload = await receive(device);
         const chunkKeys = new Uint8Array(payload.buffer);
         for (let index = 0; index < chunkKeys.length; ++index) {
@@ -251,7 +251,7 @@ async function getKeys(
             // FIXME: why is this a break
             if (!key) break;
 
-            key.rapidTrigger = chunkKeys[index] === 0x80;
+            key.rapidTrigger = (chunkKeys[index] & 0x80) !== 0;
         }
     }
 
