@@ -1,5 +1,8 @@
 import { delay } from "$lib";
-import { AK680_MAX_LIGHTLESS } from "./ak680max-lightless";
+import {
+    AK680_MAX_LIGHTLESS,
+    AK680_MAX_TRIPLE_MODE,
+} from "./ak680max-lightless";
 import {
     AK680_MAX,
     AK680_V2_32956,
@@ -80,6 +83,7 @@ export type Key = {
 export const KEYBOARDS = [
     DUMMY_KEYBOARD,
     AK680_MAX_LIGHTLESS,
+    AK680_MAX_TRIPLE_MODE,
     AK680_MAX,
     AK680_V2_32956,
     AK680_V2_32961,

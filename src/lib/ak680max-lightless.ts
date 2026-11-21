@@ -4,6 +4,7 @@ import {
     type Key,
     type Keyboard,
     type KeyboardConfig,
+    type KeyboardFeature,
     type Layer,
 } from "$lib/keyboard";
 import { AK680_MAX_LIGHTLESS_KEY_LIST } from "$lib/key-lists/ak680max-lightless";
@@ -13,9 +14,11 @@ const CHUNK_COUNT = 4;
 
 type DriverState = null;
 
-export const AK680_MAX_LIGHTLESS: KeyboardConfig<DriverState> = {
+const createAK680Config = (
+    options: Partial<KeyboardConfig<DriverState>> & { productId: number },
+    extraFeatures: KeyboardFeature[] = [],
+): KeyboardConfig<DriverState> => ({
     vendorId: 0x3151,
-    productId: 0x502c,
     name: "AK680 MAX",
     minActuation: 0.1,
     maxActuation: 3.2,
@@ -30,6 +33,7 @@ export const AK680_MAX_LIGHTLESS: KeyboardConfig<DriverState> = {
         "rs",
         "tgl",
         "release-actuation",
+        ...extraFeatures,
     ],
     pollingRates: [1000],
     keyList: AK680_MAX_LIGHTLESS_KEY_LIST,
@@ -80,7 +84,16 @@ export const AK680_MAX_LIGHTLESS: KeyboardConfig<DriverState> = {
             }
         },
     },
-};
+    ...options,
+});
+
+export const AK680_MAX_LIGHTLESS: KeyboardConfig<DriverState> =
+    createAK680Config({ productId: 0x502c });
+
+// TODO: Use firmware ID or data from some other packet
+//       to determine whether the model supports RGB
+export const AK680_MAX_TRIPLE_MODE: KeyboardConfig<DriverState> =
+    createAK680Config({ productId: 0x502f }, ["rgb"]);
 
 function packetHeader(
     packetType: number,
